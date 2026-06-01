@@ -43,7 +43,7 @@ const handleLogout = () => {
         @click="emit('toggle-sidebar')"
       />
       <h1 class="text-base md:text-lg font-semibold" :style="{ color: 'var(--text-primary)' }">
-        静态网页设计系统
+        信息管理系统
       </h1>
     </div>
 

@@ -71,7 +71,7 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  document.title = to.meta.title ? `${to.meta.title} - 静态网页设计系统` : '静态网页设计系统'
+  document.title = to.meta.title ? `${to.meta.title} - 信息管理系统` : '信息管理系统'
   next()
 })
 

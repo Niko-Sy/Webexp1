@@ -37,7 +37,7 @@ const handleLogin = async () => {
     <!-- Left: Social Login -->
     <div class="login-social">
       <div class="login-social__inner">
-        <h2 class="login-social__title">后台管理系统</h2>
+        <h1 class="login-social__title">后台信息管理系统</h1>
         <p class="login-social__subtitle">现代化管理后台，高效简洁</p>
 
         <div class="login-social__buttons">

@@ -17,6 +17,8 @@
   --theme-primary-light: #60a5fa;
   --theme-primary-dark: #2563eb;
   --theme-primary-soft: rgba(59, 130, 246, 0.12);
+  --theme-primary-shadow: rgba(59, 130, 246, 0.25);
+  --theme-primary-shadow-hover: rgba(59, 130, 246, 0.35);
 
   /* Semantic colors */
   --color-success: #10b981;
@@ -49,7 +51,7 @@
   --header-height: 60px;
 
   /* Sidebar */
-  --sidebar-bg: rgba(255, 255, 255, 0.4);
+  --sidebar-bg: rgba(255, 255, 255, 0.6);
   --sidebar-width: 256px;
   --sidebar-active-bg: rgba(59, 130, 246, 0.15);
   --sidebar-active-text: var(--theme-primary-dark);
@@ -83,6 +85,8 @@
   /* Transition */
   --transition-fast: 0.2s ease;
   --transition-normal: 0.3s ease;
+
+  --dialog-bg: rgba(244, 245, 255, 0.95);
 }
 
 [data-theme='yellow'] {
@@ -90,6 +94,8 @@
   --theme-primary-light: #f59e0b;
   --theme-primary-dark: #b45309;
   --theme-primary-soft: rgba(217, 119, 6, 0.12);
+  --theme-primary-shadow: rgba(217, 119, 6, 0.25);
+  --theme-primary-shadow-hover: rgba(217, 119, 6, 0.35);
 
   --bg-page-start: #fef9ee;
   --bg-page-end: #fff7ed;
@@ -182,12 +188,12 @@ h1, h2, h3, h4, h5, h6 { line-height: 1.3; }
   font-weight: 500;
   border-radius: var(--btn-radius);
   transition: all var(--transition-fast);
-  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25);
+  box-shadow: 0 4px 14px var(--theme-primary-shadow);
 }
 
 .app-btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+  box-shadow: 0 6px 20px var(--theme-primary-shadow-hover);
   filter: brightness(1.05);
 }
 
@@ -379,11 +385,11 @@ h1, h2, h3, h4, h5, h6 { line-height: 1.3; }
   border: none !important;
   color: var(--text-on-primary) !important;
   font-weight: 500;
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 2px 8px var(--theme-primary-shadow);
 }
 
 .el-button--primary:hover {
-  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.28);
+  box-shadow: 0 4px 16px var(--theme-primary-shadow-hover);
 }
 
 .el-button--large {
@@ -585,4 +591,132 @@ h1, h2, h3, h4, h5, h6 { line-height: 1.3; }
 /* Upload */
 .el-upload {
   border-radius: 50%;
+}
+
+/* ============================================
+   Dialog — Glassmorphism
+   ============================================ */
+
+.el-dialog__wrapper {
+  -webkit-backdrop-filter: blur(6px) !important;
+  backdrop-filter: blur(6px) !important;
+}
+
+.el-dialog {
+  background: var(--dialog-bg) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) !important;
+  backdrop-filter: blur(var(--glass-blur)) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--glass-shadow) !important;
+  overflow: hidden;
+}
+
+.el-dialog__header {
+  padding: 20px 24px 0 !important;
+  margin-right: 0 !important;
+}
+
+.el-dialog__title {
+  color: var(--text-primary) !important;
+  font-weight: 600 !important;
+  font-size: 16px !important;
+}
+
+.el-dialog__headerbtn {
+  top: 18px !important;
+  right: 18px !important;
+}
+
+.el-dialog__headerbtn .el-dialog__close {
+  color: var(--text-muted) !important;
+  font-size: 18px !important;
+  transition: color var(--transition-fast);
+}
+
+.el-dialog__headerbtn .el-dialog__close:hover {
+  color: var(--text-primary) !important;
+}
+
+.el-dialog__body {
+  padding: 24px !important;
+  color: var(--text-primary) !important;
+}
+
+.el-dialog__footer {
+  padding: 0 24px 20px !important;
+}
+
+/* Dialog form tweaks */
+.el-dialog .el-form-item {
+  margin-bottom: 20px;
+}
+
+.el-dialog .el-form-item:last-child {
+  margin-bottom: 0;
+}
+
+.el-dialog .el-form-item__label {
+  color: var(--text-secondary) !important;
+  font-weight: 500;
+  height: 40px !important;
+  line-height: 40px !important;
+  padding: 0 12px 0 0 !important;
+}
+
+.el-dialog .el-form-item__content {
+  min-height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* Unified control height */
+.el-dialog .el-input__wrapper,
+.el-dialog .el-select__wrapper {
+  background: var(--input-bg) !important;
+  border-radius: var(--input-radius) !important;
+  height: 40px !important;
+}
+
+.el-dialog .el-select .el-select__wrapper {
+  min-height: 40px !important;
+  height: 40px !important;
+}
+
+.el-dialog .el-date-editor {
+  height: 40px !important;
+  --el-input-height: 40px;
+}
+
+.el-dialog .el-radio-group {
+  display: flex;
+  align-items: center;
+  height: 40px;
+}
+
+.el-dialog .el-radio {
+  margin-right: 20px;
+  height: 40px;
+  line-height: 40px;
+}
+
+.el-dialog .el-radio__input {
+  line-height: 40px;
+}
+
+/* Dialog footer buttons */
+.el-dialog__footer .el-button + .el-button {
+  margin-left: 8px;
+}
+
+/* Dialog enter/leave animation */
+.dialog-fade-enter-active,
+.dialog-fade-leave-active {
+  transition: all 0.3s ease !important;
+}
+
+.dialog-fade-enter-from,
+.dialog-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-20px);
 }

@@ -7,7 +7,7 @@ const themeStore = useThemeStore()
 
 <template>
   <el-dropdown trigger="click" @command="themeStore.setTheme">
-    <el-button  :icon="themeStore.currentTheme === 'blue' ? Sunny : Moon" circle />
+    <el-button :icon="themeStore.currentTheme === 'blue' ? Sunny : Moon" circle class="w-7! h-7! min-w-7! rounded-full! p-0! shadow-none!" />
     <template #dropdown>
       <el-dropdown-menu>
         <el-dropdown-item command="blue">
