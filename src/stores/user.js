@@ -1,68 +1,128 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { login as loginApi, getCurrentUser } from '@/api/auth'
+
+const TOKEN_KEY = 'token'
+const USER_KEY = 'user'
+
+function readStoredUser() {
+  try {
+    return JSON.parse(localStorage.getItem(USER_KEY) || '{}')
+  } catch {
+    return {}
+  }
+}
 
 export const useUserStore = defineStore('user', () => {
-  const username = ref(localStorage.getItem('username') || '张三')
-  const email = ref(localStorage.getItem('email') || 'zhangsan@example.com')
-  const avatar = ref(localStorage.getItem('avatar') || '')
-  const gender = ref(localStorage.getItem('gender') || '男')
-  const birthday = ref(localStorage.getItem('birthday') || '1995-03-15')
-  const phone = ref(localStorage.getItem('phone') || '138****8888')
-  const address = ref(localStorage.getItem('address') || '北京市朝阳区')
-  const isLoggedIn = ref(localStorage.getItem('isLoggedIn') === 'true')
+  const storedUser = readStoredUser()
+
+  const token = ref(localStorage.getItem(TOKEN_KEY) || '')
+  const id = ref(storedUser.id ?? null)
+  const username = ref(storedUser.username || '')
+  const email = ref(storedUser.email || '')
+  const avatar = ref(storedUser.avatar || '')
+  const role = ref(storedUser.role || '')
+  const status = ref(storedUser.status || '')
+  const phone = ref(storedUser.phone || '')
+  const address = ref(storedUser.address || '')
+
+  const isLoggedIn = computed(() => Boolean(token.value))
+  const hasUserInfo = computed(() => Boolean(username.value))
 
   const userInfo = computed(() => ({
+    id: id.value,
     username: username.value,
     email: email.value,
     avatar: avatar.value,
-    gender: gender.value,
-    birthday: birthday.value,
+    role: role.value,
+    status: status.value,
     phone: phone.value,
     address: address.value
   }))
 
-  function login(user) {
-    username.value = user.username || '张三'
-    email.value = user.email || 'zhangsan@example.com'
+  function persistUser() {
+    localStorage.setItem(USER_KEY, JSON.stringify(userInfo.value))
+  }
+
+  function setToken(value) {
+    token.value = value || ''
+    if (token.value) {
+      localStorage.setItem(TOKEN_KEY, token.value)
+    } else {
+      localStorage.removeItem(TOKEN_KEY)
+    }
+  }
+
+  function setUser(user = {}) {
+    id.value = user.id ?? null
+    username.value = user.username || ''
+    email.value = user.email || ''
     avatar.value = user.avatar || ''
-    isLoggedIn.value = true
-    localStorage.setItem('username', username.value)
-    localStorage.setItem('email', email.value)
-    localStorage.setItem('isLoggedIn', 'true')
+    role.value = user.role || ''
+    status.value = user.status || ''
+    phone.value = user.phone || ''
+    address.value = user.address || ''
+    persistUser()
+  }
+
+  async function login(credentials) {
+    const data = await loginApi(credentials)
+    setToken(data.token)
+    setUser(data.user)
+    return data
+  }
+
+  async function fetchCurrentUser() {
+    if (!token.value) return null
+    const user = await getCurrentUser()
+    setUser(user)
+    return user
   }
 
   function logout() {
-    isLoggedIn.value = false
+    setToken('')
+    id.value = null
+    username.value = ''
+    email.value = ''
+    avatar.value = ''
+    role.value = ''
+    status.value = ''
+    phone.value = ''
+    address.value = ''
+    localStorage.removeItem(USER_KEY)
     localStorage.removeItem('isLoggedIn')
-  }
-
-  function updateProfile(data) {
-    if (data.username !== undefined) { username.value = data.username; localStorage.setItem('username', data.username) }
-    if (data.email !== undefined) { email.value = data.email; localStorage.setItem('email', data.email) }
-    if (data.gender !== undefined) { gender.value = data.gender; localStorage.setItem('gender', data.gender) }
-    if (data.birthday !== undefined) { birthday.value = data.birthday; localStorage.setItem('birthday', data.birthday) }
-    if (data.phone !== undefined) { phone.value = data.phone; localStorage.setItem('phone', data.phone) }
-    if (data.address !== undefined) { address.value = data.address; localStorage.setItem('address', data.address) }
+    localStorage.removeItem('username')
+    localStorage.removeItem('email')
+    localStorage.removeItem('avatar')
+    localStorage.removeItem('gender')
+    localStorage.removeItem('birthday')
+    localStorage.removeItem('phone')
+    localStorage.removeItem('address')
+    localStorage.removeItem('password')
   }
 
   function updateAvatar(url) {
-    avatar.value = url
-    localStorage.setItem('avatar', url)
+    avatar.value = url || ''
+    persistUser()
   }
 
   return {
+    token,
+    id,
     username,
     email,
     avatar,
-    gender,
-    birthday,
+    role,
+    status,
     phone,
     address,
     isLoggedIn,
+    hasUserInfo,
     userInfo,
     login,
     logout,
-    updateProfile,
+    fetchCurrentUser,
+    setUser,
     updateAvatar
   }
 })

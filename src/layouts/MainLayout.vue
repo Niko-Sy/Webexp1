@@ -1,18 +1,10 @@
 <script setup>
 import { ref } from 'vue'
-import { useUserStore } from '@/stores/user'
-import { useRouter } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import AppSidebar from '@/components/AppSidebar.vue'
 
-const userStore = useUserStore()
-const router = useRouter()
 const sidebarOpen = ref(false)
 const sidebarCollapsed = ref(false)
-
-if (!userStore.isLoggedIn) {
-  router.push('/login')
-}
 
 const toggleSidebar = () => {
   if (window.innerWidth >= 1024) {

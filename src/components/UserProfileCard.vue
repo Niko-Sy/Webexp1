@@ -9,7 +9,7 @@ const router = useRouter()
 const infoItems = [
   { icon: User, label: '用户名', value: () => userStore.username },
   { icon: Document, label: '邮箱', value: () => userStore.email },
-  { icon: UserFilled, label: '角色', value: () => '管理员' }
+  { icon: UserFilled, label: '角色', value: () => userStore.role }
 ]
 </script>
 
@@ -19,9 +19,10 @@ const infoItems = [
     <div class="text-center mb-4">
       <el-avatar
         :size="192"
+        :src="userStore.avatar"
         :style="{ background: 'linear-gradient(135deg, var(--theme-primary), var(--theme-primary-light))', color: '#fff', fontSize: '36px', margin: '0 auto' }"
       >
-        {{ userStore.username.charAt(0) }}
+        {{ userStore.username.charAt(0) || 'U' }}
       </el-avatar>
       <h2 class="mt-3 text-lg font-bold" :style="{ color: 'var(--text-primary)' }">
         欢迎，{{ userStore.username }}

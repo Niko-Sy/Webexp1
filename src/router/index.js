@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useUserStore } from '@/stores/user'
 
 const routes = [
   {
@@ -70,8 +71,40 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to, from, next) => {
+const publicPaths = ['/login', '/register', '/forgot-password']
+
+router.beforeEach(async (to, from, next) => {
   document.title = to.meta.title ? `${to.meta.title} - 信息管理系统` : '信息管理系统'
+
+  const userStore = useUserStore()
+  const isPublic = publicPaths.includes(to.path)
+
+  if (isPublic) {
+    if (to.path === '/login' && userStore.isLoggedIn) {
+      next('/main/home')
+      return
+    }
+    next()
+    return
+  }
+
+  if (to.path.startsWith('/main')) {
+    if (!userStore.isLoggedIn) {
+      next('/login')
+      return
+    }
+
+    if (!userStore.hasUserInfo) {
+      try {
+        await userStore.fetchCurrentUser()
+      } catch {
+        userStore.logout()
+        next('/login')
+        return
+      }
+    }
+  }
+
   next()
 })
 

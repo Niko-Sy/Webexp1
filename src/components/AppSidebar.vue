@@ -45,9 +45,10 @@ const handleLogout = () => {
     <div class="p-5 text-center border-b" :style="{ borderColor: 'var(--divider-color)' }">
       <el-avatar
         :size="48"
+        :src="userStore.avatar"
         :style="{ background: 'linear-gradient(135deg, var(--theme-primary), var(--theme-primary-light))', color: '#fff', fontSize: '20px', margin: '0 auto' }"
       >
-        {{ userStore.username.charAt(0) }}
+        {{ userStore.username.charAt(0) || 'U' }}
       </el-avatar>
       <p class="mt-2 text-sm font-semibold" :style="{ color: 'var(--text-primary)' }">{{ userStore.username }}</p>
       <p class="text-xs" :style="{ color: 'var(--text-muted)' }">{{ userStore.email }}</p>

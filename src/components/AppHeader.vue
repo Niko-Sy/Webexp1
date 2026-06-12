@@ -54,9 +54,11 @@ const handleLogout = () => {
         <div class="flex items-center gap-2 cursor-pointer">
           <el-avatar
             :size="32"
-            :icon="User"
+            :src="userStore.avatar"
             :style="{ background: 'linear-gradient(135deg, var(--theme-primary), var(--theme-primary-light))', color: '#fff' }"
-          />
+          >
+            {{ userStore.username.charAt(0) || 'U' }}
+          </el-avatar>
           <span class="hidden md:inline text-sm font-medium" :style="{ color: 'var(--text-primary)' }">
             {{ userStore.username }}
           </span>

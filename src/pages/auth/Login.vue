@@ -9,6 +9,7 @@ import AuthCard from '@/components/AuthCard.vue'
 const router = useRouter()
 const userStore = useUserStore()
 const formRef = ref(null)
+const loading = ref(false)
 
 const form = reactive({
   username: '',
@@ -22,13 +23,22 @@ const rules = {
 
 const handleLogin = async () => {
   if (!formRef.value) return
-  await formRef.value.validate((valid) => {
-    if (valid) {
-      userStore.login({ username: form.username })
-      ElMessage.success('登录成功')
-      router.push('/main/home')
-    }
-  })
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
+
+  loading.value = true
+  try {
+    await userStore.login({
+      username: form.username,
+      password: form.password
+    })
+    ElMessage.success('登录成功')
+    router.push('/main/home')
+  } catch (error) {
+    ElMessage.error(error.message || '登录失败')
+  } finally {
+    loading.value = false
+  }
 }
 </script>
 
@@ -94,6 +104,7 @@ const handleLogin = async () => {
             type="primary"
             class="w-full"
             size="large"
+            :loading="loading"
             @click="handleLogin"
           >
             登录

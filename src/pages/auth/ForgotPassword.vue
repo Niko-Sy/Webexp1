@@ -4,9 +4,11 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { User, Message, Lock } from '@element-plus/icons-vue'
 import AuthCard from '@/components/AuthCard.vue'
+import { resetPassword } from '@/api/auth'
 
 const router = useRouter()
 const formRef = ref(null)
+const loading = ref(false)
 
 const form = reactive({
   username: '',
@@ -54,12 +56,24 @@ const rules = {
 
 const handleSubmit = async () => {
   if (!formRef.value) return
-  await formRef.value.validate((valid) => {
-    if (valid) {
-      ElMessage.success('密码修改成功，请重新登录')
-      router.push('/login')
-    }
-  })
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
+
+  loading.value = true
+  try {
+    await resetPassword({
+      username: form.username,
+      email: form.email,
+      newPassword: form.newPassword,
+      confirmPassword: form.confirmPassword
+    })
+    ElMessage.success('密码重置成功，请重新登录')
+    router.push('/login')
+  } catch (error) {
+    ElMessage.error(error.message || '密码重置失败')
+  } finally {
+    loading.value = false
+  }
 }
 
 const goToLogin = () => {
@@ -69,16 +83,16 @@ const goToLogin = () => {
 
 <template>
   <AuthCard title="修改密码" subtitle="请填写以下信息以重置密码" wide>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-      <!-- Left: Account Verification -->
-      <div>
-        <h3 class="text-lg font-semibold mb-4" :style="{ color: 'var(--text-primary)' }">账号验证</h3>
-        <el-form
-          ref="formRef"
-          :model="form"
-          :rules="rules"
-          label-position="top"
-        >
+    <el-form
+      ref="formRef"
+      :model="form"
+      :rules="rules"
+      label-position="top"
+    >
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Left: Account Verification -->
+        <div>
+          <h3 class="text-lg font-semibold mb-4" :style="{ color: 'var(--text-primary)' }">账号验证</h3>
           <el-form-item label="用户名" prop="username">
             <el-input
               v-model="form.username"
@@ -94,18 +108,11 @@ const goToLogin = () => {
               placeholder="请输入邮箱"
             />
           </el-form-item>
-        </el-form>
-      </div>
+        </div>
 
-      <!-- Right: New Password -->
-      <div>
-        <h3 class="text-lg font-semibold mb-4" :style="{ color: 'var(--text-primary)' }">设置新密码</h3>
-        <el-form
-          ref="formRef"
-          :model="form"
-          :rules="rules"
-          label-position="top"
-        >
+        <!-- Right: New Password -->
+        <div>
+          <h3 class="text-lg font-semibold mb-4" :style="{ color: 'var(--text-primary)' }">设置新密码</h3>
           <el-form-item label="新密码" prop="newPassword">
             <el-input
               v-model="form.newPassword"
@@ -125,13 +132,13 @@ const goToLogin = () => {
               show-password
             />
           </el-form-item>
-        </el-form>
+        </div>
       </div>
-    </div>
+    </el-form>
 
     <!-- Bottom Buttons -->
     <div class="flex justify-between mt-4 pt-3" :style="{ borderTop: '1px solid var(--divider-color)' }">
-      <el-button type="primary" @click="handleSubmit">
+      <el-button type="primary" :loading="loading" @click="handleSubmit">
         确认修改
       </el-button>
       <el-link @click="goToLogin" :style="{ color: 'var(--text-muted)' }">返回登录</el-link>
